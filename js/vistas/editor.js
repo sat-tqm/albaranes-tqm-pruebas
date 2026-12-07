@@ -47,6 +47,53 @@ export async function editor(el,parametro){
   form.addEventListener('input',()=>modificado=true);
   const antesDeSalir=e=>{if(modificado){e.preventDefault();e.returnValue='';}};window.addEventListener('beforeunload',antesDeSalir);
   manejar(form,async e=>{if(ocupado)throw new Error('Espera a que terminen de prepararse las fotos.');if(lineas.some(l=>!l.descripcion.trim()||!Number.isFinite(l.cantidad*l.precio)||l.cantidad<=0||l.precio<0||l.iva<0||l.iva>100||l.cantidad*l.precio>1e12))throw new Error('Revisa las descripciones y los importes de las líneas.');if(cargandoControl)throw new Error('Espera a que termine el cálculo del cobro.');const datos=Object.fromEntries(new FormData(form)),instantanea=JSON.stringify(datos),lineasAntes=JSON.stringify(lineas);if(!datos.clienteId)throw new Error('Selecciona un cliente.');datos.horasComputar=Number(datos.horasComputar);if(!Number.isFinite(datos.horasComputar)||datos.horasComputar<0)throw new Error('Revisa las horas a computar.');const configuracionM365=await config();datos.spEntorno=configuracionM365.demo?'demo':configuracionM365.siteId;datos.spClienteId=datos.clienteId.startsWith('sp-')?datos.clienteId.slice(3):null;if(a.spEntorno&&datos.spClienteId&&a.spEntorno!==datos.spEntorno)throw new Error('Este albarán pertenece a otro entorno Microsoft 365. Crea uno nuevo en el entorno actual.');const clienteGuardado=datos.clienteId,fechaGuardada=datos.fecha;const fresco=await controlCliente(datos.spClienteId||datos.clienteId,duplicado?null:original?.id,new Date(datos.fecha+'T12:00:00'));if(JSON.stringify(Object.fromEntries(new FormData(form)))!==instantanea||JSON.stringify(lineas)!==lineasAntes||selector.value!==clienteGuardado||form.elements.fecha.value!==fechaGuardada)throw new Error('El albarán ha cambiado durante el cálculo. Revisa el cobro y vuelve a guardar.');control=fresco;recalcular();const {lineas:lineasGuardar,avisoFacturacion,...cobro}=calcularActual();Object.assign(datos,cobro);if(avisoFacturacion&&!confirm(avisoFacturacion+'\n¿Guardar este albarán?'))return;const advertencia=datos.tipoCobro==='Bono'?avisoHoras(fresco,datos.tipoCobro,datos.horasComputar,datos.servicioId):'';if(advertencia&&!confirm(advertencia+'\n¿Guardar este albarán?'))return;datos.horasRestantesBono=datos.tipoCobro==='Bono'&&fresco.bono?(estado.modo==='gestion'?saldoBono(fresco.bono,[...fresco.documentos,{BonoLookupId:fresco.bono.id,Horas:datos.horasComputar,Fecha:datos.fecha}]).libres:Math.max(0,redondear(fresco.bono.libres-datos.horasComputar))):null;const nuevo=await guardarAlbaran({...a,...datos,lineas:lineasGuardar,fotos,modificadoOriginal:original?.modificado});modificado=false;aviso('Albarán guardado.');location.hash=`${e.submitter?.value==='firmar'?'firma':'detalle'}/${nuevo}`;});
-  return ()=>{cerrado=true;window.removeEventListener('beforeunload',antesDeSalir);limpiarModal?.();};
+  const soltarVentanas=ventanasAlbaran(el);
+  return ()=>{cerrado=true;window.removeEventListener('beforeunload',antesDeSalir);limpiarModal?.();soltarVentanas();};
 }
 function structuredCloneSeguro(valor){return JSON.parse(JSON.stringify(valor));}
+
+// Albarán en ventanas: un menú con un resumen de cada apartado y cada apartado en su propia pantalla.
+// Es el mismo formulario (solo se oculta lo que no se ve), así que no se pierde nada de lo escrito.
+// El botón «atrás» del móvil vuelve al menú gracias a history.pushState (no cambia el #, no recarga la vista).
+function ventanasAlbaran(el){
+  const form=el.querySelector('#editor-albaran');if(!form)return ()=>{};
+  // «Cliente y servicio» es muy largo en el móvil: se parte en «Cliente» y «Fecha, horas y trabajo» (se mueven los mismos campos, no se copian).
+  const primero=[...form.children].find(n=>n.matches('section.panel')&&n.querySelector('[name=clienteId]'));
+  const fecha=primero?.querySelector('[name=fecha]')?.closest('.campo');
+  if(fecha&&fecha.parentElement.matches('.campos')){const campos=fecha.parentElement,trozo=document.createElement('section');trozo.className='panel';trozo.dataset.apartado='horario';trozo.innerHTML='<h2>Fecha, horas y trabajo</h2><div class="campos"></div>';let n=fecha;const mover=[];while(n){mover.push(n);n=n.nextElementSibling;}trozo.querySelector('.campos').append(...mover);primero.after(trozo);primero.dataset.apartado='cliente';}
+  const orden=p=>p.dataset.apartado==='cliente'?0:p.dataset.apartado==='horario'?1:p.querySelector('#lineas')?2:p.id==='control-horas'?3:p.querySelector('#fotos')?4:5;
+  const paneles=[...form.children].filter(n=>n.matches('section.panel')).sort((a,b)=>orden(a)-orden(b));
+  const titulo=p=>p.id==='control-horas'?'Cobro':p.dataset.apartado==='cliente'?'Cliente':(p.querySelector('h2')?.textContent||'').replace(/^\d+\s*·\s*/,'').trim();
+  const poner=(n,v)=>{if(n&&n.textContent!==v)n.textContent=v;};
+  const corto=t=>{t=(t||'').replace(/\s+/g,' ').trim();return t.length>90?t.slice(0,88)+'…':t;};
+  const resumen=p=>{
+    if(p.id==='control-horas')return corto(p.querySelector('#aviso-cobro')?.textContent||p.querySelector('#resumen-cobro')?.textContent)||'Elige cliente para ver lo que se cobra';
+    const sel=p.querySelector('select[name=clienteId]');if(sel){const o=sel.selectedOptions[0];return o&&sel.value?corto(o.textContent):'Sin cliente';}
+    if(p.querySelector('#lineas')){const n=p.querySelectorAll('#lineas .linea').length,tot=p.querySelector('.gran-total')?.textContent;return n?`${n} ${n===1?'línea':'líneas'}${tot?' · '+corto(tot).replace(/^Total\s*/i,'Total '):''}`:'Sin líneas';}
+    if(p.querySelector('#fotos')){const n=p.querySelectorAll('#fotos img').length;return n?`${n} ${n===1?'foto':'fotos'}`:'Sin fotos';}
+    if(p.dataset.apartado==='horario'){const v=n=>p.querySelector(`[name=${n}]`)?.value||'';const f=v('fecha')?v('fecha').split('-').reverse().join('/'):'Sin fecha',h=v('horaInicio')&&v('horaFin')?` · ${v('horaInicio')}–${v('horaFin')}`:v('horaInicio')?` · desde ${v('horaInicio')}`:'';const t=p.querySelector('textarea')?.value.trim();return f+h+(t?' · '+corto(t).slice(0,40):'');}
+    const t=p.querySelector('textarea');if(t)return t.value.trim()?corto(t.value):'Sin observaciones';
+    return '';
+  };
+  paneles.forEach(p=>{const h=p.querySelector('h2');if(h&&p.id!=='control-horas')h.textContent=titulo(p);});
+  const menu=document.createElement('nav');menu.className='menu-ajustes menu-albaran';menu.setAttribute('aria-label','Apartados del albarán');
+  menu.innerHTML='<div class="menu-grupo">'+paneles.map((p,i)=>`<button type="button" data-ventana="${i}"><span class="apartado-texto"><strong></strong><small></small></span><span aria-hidden="true">›</span></button>`).join('')+'</div>';
+  form.prepend(menu);
+  const volver=document.createElement('button');volver.type='button';volver.className='volver volver-boton oculto-ajuste';volver.textContent='‹ Albarán';form.prepend(volver);
+  let abierta=null;
+  const actualizar=()=>{menu.querySelectorAll('[data-ventana]').forEach(b=>{const p=paneles[b.dataset.ventana];b.classList.toggle('oculto-ajuste',p.hidden);poner(b.querySelector('strong'),titulo(p));poner(b.querySelector('small'),resumen(p));});};
+  const mostrar=i=>{abierta=i;paneles.forEach((p,j)=>p.classList.toggle('oculto-ajuste',i===null||j!==i));menu.classList.toggle('oculto-ajuste',i!==null);volver.classList.toggle('oculto-ajuste',i===null);if(i===null)actualizar();};
+  const abrir=i=>{if(abierta===i)return;if(abierta===null)history.pushState({ventanaAlbaran:i},'');else history.replaceState({ventanaAlbaran:i},'');mostrar(i);window.scrollTo(0,0);};
+  const cerrar=()=>{if(history.state?.ventanaAlbaran!==undefined)history.back();else mostrar(null);};
+  menu.onclick=e=>{const b=e.target.closest('[data-ventana]');if(b)abrir(Number(b.dataset.ventana));};
+  volver.onclick=cerrar;
+  const alVolver=()=>{if(history.state?.ventanaAlbaran===undefined){mostrar(null);window.scrollTo(0,0);}};
+  window.addEventListener('popstate',alVolver);
+  // Si falta un dato obligatorio en un apartado cerrado, se abre ese apartado para que el navegador lo señale.
+  form.addEventListener('invalid',e=>{const i=paneles.findIndex(p=>p.contains(e.target));if(i>=0&&abierta!==i)abrir(i);},true);
+  form.addEventListener('input',actualizar);form.addEventListener('change',actualizar);
+  let pendiente=false;const vigia=new MutationObserver(()=>{if(pendiente||abierta!==null)return;pendiente=true;queueMicrotask(()=>{pendiente=false;actualizar();});});
+  vigia.observe(form,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});
+  mostrar(null);
+  return ()=>{vigia.disconnect();window.removeEventListener('popstate',alVolver);};
+}
