@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual · Albaranes TQM 1.4.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Krub:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--azul-claro:#6CC7F1;--azul:#1863DC;--texto:#1E539F;--fondo:#F7F7F7;--gris:#5d7081}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;font-family:'Krub',system-ui,sans-serif;color:#244361;background:var(--fondo);line-height:1.65;font-size:16px}
+header{background:#fff;border-bottom:4px solid var(--azul-claro);padding:18px 28px;display:flex;align-items:center;gap:22px}
+header img{height:54px}
+header h1{margin:0;font-size:1.45rem;color:var(--texto)}
+header p{margin:2px 0 0;color:var(--gris);font-size:.9rem}
+.contenedor{display:grid;grid-template-columns:270px 1fr;max-width:1200px;margin:0 auto;gap:32px;padding:28px}
+nav{position:sticky;top:20px;align-self:start;background:#fff;border:1px solid #e6edf2;border-radius:10px;padding:18px 16px;max-height:calc(100vh - 40px);overflow:auto;font-size:.88rem}
+nav strong{display:block;color:var(--texto);margin:0 0 8px;font-size:.78rem;letter-spacing:1.5px;text-transform:uppercase}
+nav ol{margin:0 0 14px;padding-left:20px}
+nav li{margin:4px 0}
+nav a{color:#36597a;text-decoration:none}
+nav a:hover{color:var(--azul)}
+main section{background:#fff;border:1px solid #e6edf2;border-radius:10px;padding:26px 32px;margin-bottom:22px}
+h2{color:var(--texto);font-size:1.35rem;margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid #e8f5fc}
+h3{color:var(--texto);font-size:1.05rem;margin:22px 0 8px}
+.eyebrow{font-size:.72rem;letter-spacing:1.8px;font-weight:700;color:#477696;text-transform:uppercase;margin:0 0 4px}
+.nota{background:#e8f5fc;border-left:4px solid var(--azul-claro);padding:12px 16px;border-radius:6px;margin:14px 0}
+.ojo{background:#fff3d9;border-left:4px solid #b77900;padding:12px 16px;border-radius:6px;margin:14px 0}
+.btn{display:inline-block;border:1px solid var(--azul);color:var(--azul);border-radius:150px;padding:1px 10px;font-size:.85em;font-weight:600;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:.92rem;margin:12px 0}
+th{background:#eaf7fd;color:var(--texto);text-align:left}
+th,td{padding:9px 10px;border-bottom:1px solid #e9eff4;vertical-align:top}
+code{background:#f0f4f8;border-radius:4px;padding:1px 5px;font-size:.88em}
+pre{background:#f4f8fb;border:1px solid #e1eaf1;border-radius:8px;padding:16px;overflow:auto;font-size:.82rem;line-height:1.5}
+.modos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+.modo{border:2px solid var(--azul-claro);border-radius:10px;padding:14px 16px;background:#f7fcff}
+.modo h4{margin:0 0 6px;color:var(--texto)}
+.modo p{margin:0;font-size:.9rem}
+footer{text-align:center;color:var(--gris);font-size:.8rem;padding:10px 0 40px}
+@media(max-width:860px){.contenedor{grid-template-columns:1fr;padding:14px}nav{position:static;max-height:none}.modos{grid-template-columns:1fr}main section{padding:20px}}
+@media print{nav,header img{display:none}.contenedor{display:block;padding:0}main section{break-inside:avoid-page;border:0;padding:10px 0}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <img src="assets/img/logo-tqm.svg" alt="TQM Sistemas">
+  <div>
+    <h1>Manual de Albaranes TQM</h1>
+    <p>Versión 1.4.0 · diciembre de 2026 · Para técnicos, administradores y mantenimiento</p>
+  </div>
+</header>
+
+<div class="contenedor">
+<nav aria-label="Índice">
+  <strong>Para usar la app</strong>
+  <ol>
+    <li><a href="#que-es">Qué es</a></li>
+    <li><a href="#instalar">Instalar en el móvil</a></li>
+    <li><a href="#modos">Los tres modos de trabajo</a></li>
+    <li><a href="#primer-uso">Primer uso</a></li>
+    <li><a href="#albaran">Hacer un albarán</a></li>
+    <li><a href="#cobro">Cobro automático</a></li>
+    <li><a href="#firmar">Firmar, PDF y enviar</a></li>
+    <li><a href="#clientes">Clientes, planes y bonos</a></li>
+    <li><a href="#tarifas">Tarifas y categorías</a></li>
+    <li><a href="#horas">Pantalla Horas</a></li>
+  </ol>
+  <strong>Para el administrador</strong>
+  <ol start="11">
+    <li><a href="#carpeta">Carpeta compartida</a></li>
+    <li><a href="#tecnicos">Técnicos y permisos</a></li>
+    <li><a href="#gestion">Conectar con Gestión TQM</a></li>
+    <li><a href="#copias">Copias y seguridad</a></li>
+    <li><a href="#demo">Modo demostración</a></li>
+    <li><a href="#problemas">Problemas frecuentes</a></li>
+  </ol>
+  <strong>Parte técnica</strong>
+  <ol start="17">
+    <li><a href="#archivos">Índice del programa</a></li>
+    <li><a href="#datos">Dónde se guardan los datos</a></li>
+    <li><a href="#cambiar">Dónde cambiar cada cosa</a></li>
+    <li><a href="#entra">Microsoft Entra</a></li>
+    <li><a href="#publicar">Probar y publicar versiones</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="que-es">
+  <p class="eyebrow">1 · Introducción</p>
+  <h2>Qué es Albaranes TQM</h2>
+  <p>Es una app para el móvil con la que el técnico hace el albarán de cada servicio, calcula lo que se cobra, el cliente lo firma con el dedo y se genera un PDF.</p>
+  <ul>
+    <li><strong>Funciona sin cobertura.</strong> Todo se guarda en el propio móvil y se sincroniza cuando vuelve la conexión.</li>
+    <li><strong>No necesita Gestión TQM.</strong> Puede usarse sola, compartida entre varios técnicos con una carpeta de OneDrive, o conectada a Gestión TQM.</li>
+    <li><strong>Calcula el cobro sola</strong> según lo que tenga contratado el cliente y avisa de lo que hay que facturar.</li>
+    <li><strong>No guarda contraseñas.</strong> Cuando hace falta, se entra con la cuenta de Microsoft.</li>
+  </ul>
+  <p>Dirección: <strong>https://sat-tqm.github.io/albaranes-tqm/</strong></p>
+</section>
+
+<section id="instalar">
+  <p class="eyebrow">2 · Instalación</p>
+  <h2>Instalar en el móvil</h2>
+  <ul>
+    <li><strong>Android (Chrome):</strong> abre la dirección, menú <span class="btn">⋮</span> → <span class="btn">Añadir a pantalla de inicio</span> → <span class="btn">Instalar</span>.</li>
+    <li><strong>iPhone (Safari):</strong> abre la dirección, <span class="btn">Compartir</span> → <span class="btn">Añadir a pantalla de inicio</span>.</li>
+  </ul>
+  <p>La primera vez hay que abrirla con conexión. Después funciona sin cobertura.</p>
+  <div class="ojo">Los datos se quedan en el navegador de ese móvil. Si borras los datos del navegador, usas modo incógnito o cambias de navegador, no los verás. Haz copias (<a href="#copias">apartado 14</a>) o usa la carpeta compartida.</div>
+</section>
+
+<section id="modos">
+  <p class="eyebrow">3 · Elegir cómo trabajar</p>
+  <h2>Los tres modos de trabajo</h2>
+  <p>Se elige en <span class="btn">Ajustes › Modo de trabajo</span>. La primera vez sale un asistente. La cabecera de la app siempre dice en qué modo estás y si hay cambios pendientes.</p>
+  <div class="modos">
+    <div class="modo"><h4>1 · Solo este dispositivo</h4><p>Un técnico, todo en su móvil. No hace falta cuenta de nada. Es el modo de inicio.</p></div>
+    <div class="modo"><h4>2 · Carpeta compartida</h4><p>Varios técnicos comparten una carpeta de OneDrive. Cada uno con su usuario, su serie y su correo. Sin web.</p></div>
+    <div class="modo"><h4>3 · Conectada a Gestión TQM</h4><p>Clientes, contratos y bonos vienen de Gestión, y los albaranes firmados se suben allí. Es el modo de TQM.</p></div>
+  </div>
+  <table>
+    <tr><th>Modo</th><th>De dónde salen clientes y planes</th><th>Adónde van los albaranes</th></tr>
+    <tr><td>Solo este dispositivo</td><td>Se crean en la app</td><td>Se quedan en el móvil (copia manual)</td></tr>
+    <tr><td>Carpeta compartida</td><td>Archivo común de la carpeta</td><td>Archivo propio del técnico en la carpeta</td></tr>
+    <tr><td>Gestión TQM</td><td>SharePoint (Gestión)</td><td>Lista Albaranes de Gestión</td></tr>
+  </table>
+  <p>Cambiar de modo pide confirmación y <strong>nunca borra los datos del móvil</strong>. Al pasar de «solo dispositivo» a carpeta compartida, la app ofrece subir lo que ya tenías.</p>
+  <p>Google Drive aparece como «Próximamente»: está previsto para más adelante.</p>
+</section>
+
+<section id="primer-uso">
+  <p class="eyebrow">4 · Antes de empezar</p>
+  <h2>Primer uso</h2>
+  <ol>
+    <li>Elige el modo de trabajo.</li>
+    <li>En <span class="btn">Ajustes</span> revisa los datos de la empresa (nombre, CIF, logotipo, cláusulas), tu nombre de técnico y tu <strong>serie</strong> de albaranes.</li>
+    <li>En <span class="btn">Tarifas</span> pon los precios. Las tarifas iniciales vienen a 0 €.</li>
+    <li>Si quieres cobro automático sin Gestión, crea los planes en <span class="btn">Ajustes › Planes de cobro</span> (<a href="#clientes">apartado 8</a>).</li>
+    <li>Crea tus clientes o tráelos de Gestión.</li>
+  </ol>
+</section>
+
+<section id="albaran">
+  <p class="eyebrow">5 · Día a día</p>
+  <h2>Hacer un albarán</h2>
+  <ol>
+    <li>En <span class="btn">Albaranes</span> pulsa <span class="btn">+</span> o <span class="btn">Nuevo albarán</span>.</li>
+    <li>Elige el <strong>cliente</strong>. Debajo sale su contrato o bono y lo que le queda este mes.</li>
+    <li>Elige la <strong>actuación</strong> (Mantenimiento, Instalación, Remoto/TeamViewer…) y el <strong>desplazamiento</strong>, o «Sin desplazamiento (remoto)».</li>
+    <li>Pon la hora de inicio y fin: la app propone las horas redondeando al cuarto de hora. Puedes cambiarlas.</li>
+    <li>Describe el trabajo, añade material (líneas desde tarifas o línea libre) y fotos si hace falta.</li>
+    <li>Si es garantía o cortesía, marca <span class="btn">No cobrar</span>: todo queda a 0 € como «Sin cargo».</li>
+    <li><span class="btn">Guardar</span> o <span class="btn">Guardar y firmar</span>.</li>
+  </ol>
+  <p>El número (por ejemplo <code>JM-2026-0001</code>) se pone solo al guardar y nunca se repite.</p>
+  <p><strong>Duplicar</strong> crea un albarán nuevo igual, sin firma ni horas. <strong>Editar uno firmado</strong> quita la firma y lo deja pendiente de firmar otra vez.</p>
+</section>
+
+<section id="cobro">
+  <p class="eyebrow">6 · Lo que se cobra</p>
+  <h2>Cobro automático</h2>
+  <p>El técnico no elige cómo se cobra: la app lo decide con lo que tiene contratado el cliente y crea las líneas automáticas del albarán.</p>
+  <table>
+    <tr><th>El cliente tiene…</th><th>Qué pasa</th></tr>
+    <tr><td><strong>Plan Estándar</strong></td><td>1 hora y 1 salida gratis al mes. Lo que pase de ahí, a precio especial.</td></tr>
+    <tr><td><strong>Plan Básico</strong></td><td>Nada incluido, pero hora y salida a precio especial.</td></tr>
+    <tr><td><strong>Bono de horas</strong></td><td>Las horas se descuentan del bono. La salida se cobra a precio especial.</td></tr>
+    <tr><td><strong>Nada</strong></td><td>Todo a la tarifa normal.</td></tr>
+    <tr><td><strong>«No cobrar» marcado</strong></td><td>Sin cargo: todo a 0 €.</td></tr>
+  </table>
+  <p>Los nombres y cantidades de los planes son un ejemplo: cada empresa configura los suyos.</p>
+  <h3>Ejemplo</h3>
+  <p>Cliente con plan Estándar (1 h y 1 salida incluidas, hora extra a 35 €). Servicio de 3 h con desplazamiento:</p>
+  <pre>Mantenimiento · 1 h incluida en Estándar ........ 0,00 €
+Mantenimiento · horas facturables  2 h × 35 € ... 70,00 €
+Desplazamiento · salida incluida (1 de 1) ........ 0,00 €
+                                         Total   70,00 € sin IVA</pre>
+  <div class="nota">Cuando algo pasa a facturable, la app lo avisa en amarillo: <em>«Se facturarán 2 h a 35,00 €/h (total 70,00 € sin IVA)»</em>, y pide confirmación al guardar. Así no se escapan horas.</div>
+  <ul>
+    <li>Si el cliente tiene contrato y bono a la vez, se puede elegir a cuál cargar las horas. Primero va el contrato.</li>
+    <li>Las horas incluidas cuentan los albaranes de <strong>todos los técnicos</strong> del mismo cliente en ese mes, trimestre o año.</li>
+    <li>Las líneas automáticas no se editan a mano: se cambian cambiando la actuación, el desplazamiento o las horas.</li>
+    <li>Un servicio remoto no gasta salida.</li>
+  </ul>
+  <div class="ojo">Si dos técnicos trabajan a la vez sin cobertura para el mismo cliente, los dos pueden gastar la misma hora incluida. Sincroniza antes de ir si el saldo es justo.</div>
+</section>
+
+<section id="firmar">
+  <p class="eyebrow">7 · Cerrar el servicio</p>
+  <h2>Firmar, PDF y enviar</h2>
+  <ol>
+    <li>En la pantalla de firma, el cliente escribe su nombre (el DNI es opcional) y firma con el dedo.</li>
+    <li>Al confirmar se guarda la fecha y la hora del móvil.</li>
+    <li>En el albarán: <span class="btn">Ver PDF</span>, <span class="btn">Compartir</span>, <span class="btn">Enviar a la oficina</span>, <span class="btn">Llamar</span>, <span class="btn">Cómo llegar</span>.</li>
+  </ol>
+  <p><strong>Enviar a la oficina</strong> prepara el PDF y abre el correo del móvil con el destinatario y el asunto configurados en Ajustes. «Enviado» significa que se abrió el correo, no que el mensaje haya llegado.</p>
+  <p>En el PDF se ve el reparto: horas incluidas, horas facturables y si la salida estaba incluida. Las opciones «Mostrar importes» y «Mostrar horas» están en Ajustes.</p>
+</section>
+
+<section id="clientes">
+  <p class="eyebrow">8 · Clientes</p>
+  <h2>Clientes, planes y bonos</h2>
+  <h3>Planes de cobro (sin Gestión)</h3>
+  <p>En <span class="btn">Ajustes › Planes de cobro</span> se crea cada plan con nombre, horas y salidas incluidas, periodo (mensual, trimestral o anual), precio de la hora y precio de la salida. Un campo vacío significa 0 incluido o el precio de la tarifa. Hay también un registro «Bono de horas» para el precio de la salida con bono.</p>
+  <h3>Ficha del cliente</h3>
+  <ul>
+    <li><strong>Plan contratado:</strong> se elige uno de los planes o «Sin plan».</li>
+    <li><strong>Horas, salidas y periodo propios</strong> (opcional): mandan sobre los del plan, para clientes con condiciones especiales.</li>
+    <li><strong>Bonos:</strong> nombre, horas compradas, fecha y estado. La app calcula el saldo. Se usa el bono activo más reciente; cierra los que ya no valgan.</li>
+  </ul>
+  <p>En modo Gestión, todo esto sale en solo lectura con el aviso «Viene de Gestión TQM»: se cambia en Gestión.</p>
+  <p>Un cliente con albaranes no se puede borrar.</p>
+</section>
+
+<section id="tarifas">
+  <p class="eyebrow">9 · Precios</p>
+  <h2>Tarifas y categorías</h2>
+  <p>Las tarifas se agrupan en categorías. Siempre existen <strong>Actuaciones</strong> y <strong>Desplazamientos</strong>, y se pueden crear más (por ejemplo «Material»).</p>
+  <ul>
+    <li><span class="btn">+ Añadir</span> en cada categoría crea una tarifa en ella.</li>
+    <li><span class="btn">Gestionar categorías</span> permite crear, renombrar, ordenar y borrar las que estén vacías.</li>
+    <li>El <strong>uso</strong> de la categoría decide dónde sale: como actuación, como desplazamiento o como material.</li>
+    <li>Los precios van <strong>sin IVA</strong>.</li>
+  </ul>
+  <h3>Importar desde Excel</h3>
+  <p><span class="btn">Ajustes › Intercambio con Excel › Importar tarifas</span>. CSV con punto y coma. Hay un ejemplo en <code>plantilla-tarifas.csv</code>:</p>
+  <pre>nombre;referencia;precio;iva;unidad;categoria
+Mantenimiento informático (h);MANT-H;45,00;21;h;Actuaciones</pre>
+  <p>Importar dos veces el mismo archivo duplica las tarifas.</p>
+  <p>En carpeta compartida, solo el administrador cambia tarifas y categorías.</p>
+</section>
+
+<section id="horas">
+  <p class="eyebrow">10 · Control</p>
+  <h2>Pantalla Horas</h2>
+  <p>Muestra por cliente las horas y salidas usadas de su contrato o bono, con una barra verde, ámbar o roja. Los que tienen menos horas libres salen primero. Sirve para ver de un vistazo a quién hay que renovar el bono o facturar horas extra.</p>
+</section>
+
+<section id="carpeta">
+  <p class="eyebrow">11 · Administrador</p>
+  <h2>Montar la carpeta compartida (varios técnicos)</h2>
+  <ol>
+    <li>Crea una carpeta en tu OneDrive, por ejemplo «Albaranes».</li>
+    <li>En la app: <span class="btn">Ajustes › Microsoft 365</span> → conecta con tu cuenta → <span class="btn">Elegir carpeta</span> → <span class="btn">Usar esta carpeta</span>.</li>
+    <li>En <span class="btn">Modo de trabajo</span> elige «Carpeta compartida en OneDrive» → <span class="btn">Usar este modo</span>. Como eres el primero, quedas como <strong>administrador</strong>.</li>
+    <li>Da de alta a cada técnico en <span class="btn">Ajustes › Técnicos</span> (<a href="#tecnicos">apartado 12</a>).</li>
+    <li><strong>Desde OneDrive</strong>, comparte la carpeta con el correo de cada técnico, <strong>con permiso de edición</strong>. La app no la comparte sola.</li>
+    <li>Cada técnico, en su móvil, entra con su cuenta de Microsoft, abre esa misma carpeta (por su enlace o con un acceso directo en su OneDrive) y elige el modo carpeta compartida.</li>
+  </ol>
+  <h3>Qué hay dentro de la carpeta</h3>
+  <pre>Albaranes/
+  albaranes-comun.json        empresa, técnicos, clientes, tarifas, planes y bonos
+  tecnicos/ana.json           albaranes, serie y correo de Ana
+  tecnicos/luis.json          albaranes, serie y correo de Luis
+  pdf/&lt;técnico&gt;/&lt;año&gt;/      PDF firmados (si se activa la opción)</pre>
+  <p>Cada técnico solo escribe su propio archivo, así que no se pisan. Si dos cambian el archivo común a la vez, la app junta los cambios sin perder ninguno.</p>
+  <p>Se sincroniza al abrir, al volver la cobertura, unos segundos después de guardar y con el botón <span class="btn">Sincronizar</span>.</p>
+  <div class="ojo">Para que la app vea una carpeta de «Compartidos conmigo», hay que abrirla con su enlace o añadirla antes como acceso directo en tu OneDrive. Microsoft ya no deja listar esas carpetas automáticamente.</div>
+  <div class="ojo">Los archivos crecen con las fotos y las firmas. Pon pocas fotos por albarán. Mantén bien la hora de los móviles: se usa para saber qué cambio es el último.</div>
+</section>
+
+<section id="tecnicos">
+  <p class="eyebrow">12 · Administrador</p>
+  <h2>Técnicos y permisos</h2>
+  <p>En <span class="btn">Ajustes › Técnicos</span>, el administrador añade a cada técnico con nombre, <strong>correo de Microsoft</strong>, rol (administrador o técnico) y una <strong>serie única</strong> (por ejemplo JM, de forma que sus albaranes sean JM-2026-0001…). A un técnico que se va, desactívalo en vez de borrarlo, para conservar su historial.</p>
+  <table>
+    <tr><th>Puede…</th><th>Administrador</th><th>Técnico</th></tr>
+    <tr><td>Hacer y firmar sus albaranes</td><td>Sí</td><td>Sí</td></tr>
+    <tr><td>Ver los albaranes de los demás (filtro «Todos los técnicos»)</td><td>Solo ver</td><td>Solo ver</td></tr>
+    <tr><td>Crear y editar clientes y bonos</td><td>Sí</td><td>Sí</td></tr>
+    <tr><td>Cambiar empresa, técnicos, tarifas, categorías y planes</td><td>Sí</td><td>No (lo ve en solo lectura)</td></tr>
+  </table>
+  <p>Quien abra la carpeta sin estar dado de alta verá: «Pide al administrador que te dé de alta».</p>
+  <div class="ojo">Los permisos los controla la app, no OneDrive. Cualquiera con permiso de edición en la carpeta podría tocar los archivos a mano. Comparte la carpeta solo con gente de confianza.</div>
+  <p>Cada técnico tiene además su propia configuración de correo a la oficina y su firma de técnico (en <span class="btn">Ajustes › Numeración y servicio</span>).</p>
+</section>
+
+<section id="gestion">
+  <p class="eyebrow">13 · Administrador</p>
+  <h2>Conectar con Gestión TQM</h2>
+  <ol>
+    <li>En <span class="btn">Ajustes › Microsoft 365 › Avanzado</span>, pega los datos de la conexión: clientId, tenantId, siteId y los identificadores de las listas. También puedes abrir el <strong>enlace de configuración</strong> que te pase el administrador, que los rellena solo.</li>
+    <li><span class="btn">Conectar con Microsoft 365</span> y entra con tu cuenta de TQM.</li>
+    <li>Elige el modo «Conectada a Gestión TQM» y pulsa <span class="btn">Actualizar desde Gestión TQM</span>.</li>
+    <li>Revisa tu nombre de técnico y tu serie.</li>
+    <li>Cuando quieras que los firmados se suban, activa <span class="btn">Subir mis albaranes firmados a Gestión TQM</span>. Viene desactivado.</li>
+  </ol>
+  <ul>
+    <li>Los clientes, contratos, bonos y reglas de cobro vienen de Gestión. Se actualizan al abrir, si han pasado más de 30 minutos.</li>
+    <li>Los albaranes firmados se suben a la lista Albaranes con las horas, la actuación, la salida, las horas facturables y el importe a facturar. Si no hay cobertura, quedan en cola hasta que la haya.</li>
+    <li><strong>Nunca se escribe Importe, Desplazamiento ni Facturado</strong>: así no se toca el saldo de Support. «Facturado» lo marca la oficina en Gestión.</li>
+    <li>Borrar un albarán en el móvil no lo borra de Gestión.</li>
+  </ul>
+</section>
+
+<section id="copias">
+  <p class="eyebrow">14 · Seguridad</p>
+  <h2>Copias y seguridad</h2>
+  <ul>
+    <li><span class="btn">Ajustes › Exportar copia JSON</span> descarga toda la base, con fotos y firmas. Guárdala fuera del móvil.</li>
+    <li><span class="btn">Guardar copia en OneDrive</span> hace lo mismo directamente en tu OneDrive.</li>
+    <li><strong>Restaurar</strong> sustituye todos los datos del móvil por los de la copia (pide confirmación). Valen también las copias de versiones anteriores.</li>
+    <li>Las copias nunca incluyen contraseñas ni sesiones de Microsoft. Sí incluyen datos de clientes y firmas sin cifrar: guárdalas con cuidado.</li>
+    <li>En Ajustes puedes pedir «almacenamiento persistente», para que el navegador no borre datos si le falta espacio.</li>
+  </ul>
+  <div class="nota">La firma dibujada es una imagen con la fecha del móvil. No es una firma electrónica certificada.</div>
+</section>
+
+<section id="demo">
+  <p class="eyebrow">15 · Probar sin riesgo</p>
+  <h2>Modo demostración</h2>
+  <p>Permite probarlo todo con datos inventados, sin cuenta de Microsoft. La cabecera muestra «MODO DEMOSTRACIÓN» en amarillo.</p>
+  <h3>Demo de carpeta compartida</h3>
+  <ol>
+    <li><span class="btn">Ajustes › Probar carpeta compartida (demo)</span>: se crean Ana (administradora, serie AN) y Luis (técnico, serie LU).</li>
+    <li>Como Ana: crea el plan Estándar (1 h, 1 salida), un cliente con ese plan y las tarifas.</li>
+    <li><span class="btn">Cambiar de técnico (demo)</span> para pasar a Luis. Haz un albarán de 3 h con desplazamiento: 1 h y la salida incluidas, 2 h facturables.</li>
+    <li>Vuelve a Ana y haz otro el mismo mes: ya todo es facturable.</li>
+    <li><span class="btn">Simular choque 412</span> comprueba que dos cambios a la vez se juntan sin perder nada.</li>
+  </ol>
+  <h3>Demo de Gestión TQM</h3>
+  <p><span class="btn">Ajustes › Microsoft 365 › Avanzado › Probar con datos de ejemplo</span>. Trae tres clientes: Taller (plan Estándar y bono de 12 h), Comercio (plan Básico) y Oficina (sin plan).</p>
+  <p>Los datos de la demo están separados de los reales.</p>
+</section>
+
+<section id="problemas">
+  <p class="eyebrow">16 · Ayuda</p>
+  <h2>Problemas frecuentes</h2>
+  <table>
+    <tr><th>Qué pasa</th><th>Qué hacer</th></tr>
+    <tr><td>«Pide al administrador que te dé de alta»</td><td>Tu correo no está en Técnicos o estás desactivado. Que el administrador te dé de alta.</td></tr>
+    <tr><td>No veo la carpeta compartida</td><td>Ábrela con su enlace o añádela como acceso directo en tu OneDrive. Comprueba que te la compartieron con permiso de edición.</td></tr>
+    <tr><td>La cabecera dice «cambios pendientes»</td><td>No hay cobertura o falló la sincronización. Se subirán solos; también puedes pulsar <span class="btn">Sincronizar</span>.</td></tr>
+    <tr><td>«Error al subir» en un albarán</td><td>Mira el mensaje en el albarán y pulsa <span class="btn">Reintentar</span>. Si dice que el número ya existe en Gestión, usa una serie propia y duplica el albarán.</td></tr>
+    <tr><td>Las horas incluidas no cuadran</td><td>Sincroniza: puede que otro técnico haya hecho albaranes que aún no tienes.</td></tr>
+    <tr><td>No me deja cambiar tarifas</td><td>En carpeta compartida solo puede el administrador. En modo Gestión, los planes se cambian en Gestión.</td></tr>
+    <tr><td>No aparece la versión nueva</td><td>Cierra la app del todo y vuelve a abrirla con conexión.</td></tr>
+  </table>
+</section>
+
+<section id="archivos">
+  <p class="eyebrow">17 · Parte técnica</p>
+  <h2>Índice del programa</h2>
+  <p>Es una app web (PWA) en HTML, CSS y JavaScript, sin instalaciones ni dependencias externas.</p>
+<pre>APP ALBARANES TQM/
+├── index.html ............ La página de la app. Carga todo lo demás.
+├── manifest.webmanifest .. Nombre, iconos y colores para instalarla en el móvil.
+├── sw.js ................. Guarda la app en el móvil para que funcione sin cobertura.
+├── plantilla-tarifas.csv . Ejemplo para importar tarifas desde Excel.
+├── servir.ps1 ............ Arranca la app en el PC (http://localhost:8080) para probarla.
+├── LEEME.md .............. Manual técnico detallado.
+├── MANUAL.html ........... Este manual.
+├── INDICE-PROGRAMA.md .... Índice del programa en texto.
+├── css/app.css ........... Colores, letras y aspecto de todas las pantallas.
+├── assets/img/ ........... Logotipo e iconos.
+└── js/
+    ├── app.js ............ Arranque y menú: decide qué pantalla enseñar.
+    ├── estado.js ......... Modo actual, técnico conectado y si es administrador.
+    ├── db.js ............. Base de datos del móvil, copias y restauración.
+    ├── utilidades.js ..... Euros, fechas, avisos, formularios y número de VERSION.
+    ├── horas.js .......... COBRO AUTOMÁTICO: incluido, facturable y avisos.
+    ├── pdf.js ............ Genera el PDF del albarán.
+    ├── firma.js .......... Pantalla de firma.
+    ├── oficina.js ........ Envío del albarán a la oficina por correo.
+    ├── modos.js .......... Los tres modos y la sincronización de la carpeta compartida.
+    ├── archivos.js ....... Lee y escribe archivos en OneDrive (y en el simulado).
+    ├── m365.js ........... Microsoft 365: sesión, Gestión TQM y subida de albaranes.
+    ├── vendor/msal-browser.min.js  Librería oficial de Microsoft (no se toca).
+    └── vistas/
+        ├── albaranes.js ...... Lista de albaranes y filtros.
+        ├── editor.js ......... Crear o editar un albarán.
+        ├── detalle.js ........ Ver un albarán, PDF y envío.
+        ├── clientes.js ....... Lista y ficha de clientes.
+        ├── cliente-plan.js ... Plan, horas incluidas y bonos en la ficha.
+        ├── horas.js .......... Pantalla Horas.
+        ├── tarifas.js ........ Tarifas por categorías.
+        ├── ajustes.js ........ Empresa, serie, correo, copias.
+        ├── modo-ajustes.js ... Modo de trabajo, técnicos, planes y demo.
+        └── m365-ajustes.js ... Cuenta de Microsoft, Gestión y carpetas.</pre>
+  <p>Fuera de la app (no se publica): <code>PRUEBAS.md</code> (registro de pruebas), <code>ANALISIS_ALBARANES_PLUS.md</code>, <code>Albaranes Plus.apk</code> y <code>apk-android/</code> (app de referencia estudiada), <code>.tqm-codex/</code> (encargos a Codex), <code>.claude/</code> y <code>tmp/</code>.</p>
+</section>
+
+<section id="datos">
+  <p class="eyebrow">18 · Parte técnica</p>
+  <h2>Dónde se guardan los datos</h2>
+  <ul>
+    <li><strong>Siempre en el móvil:</strong> base IndexedDB <code>albaranes-tqm</code> (versión 3). La app trabaja siempre contra ella; los modos solo deciden de dónde vienen y adónde van los datos.</li>
+    <li><strong>Carpeta compartida:</strong> <code>albaranes-comun.json</code> y <code>tecnicos/&lt;id&gt;.json</code>. Cada registro lleva un identificador estable, la fecha de modificación y el autor. El común se escribe comprobando que nadie lo cambió entre medias; si hay choque, se descarga, se junta y se reintenta (hasta 3 veces).</li>
+    <li><strong>Gestión TQM:</strong> listas de SharePoint (Clientes, Bonos, Servicios, Albaranes, Ajustes → ReglasCobro).</li>
+    <li><strong>Sesión de Microsoft:</strong> la guarda la librería oficial en el navegador. Nunca entra en copias ni en archivos compartidos.</li>
+    <li><strong>GitHub:</strong> solo el programa. Ningún dato de clientes.</li>
+  </ul>
+</section>
+
+<section id="cambiar">
+  <p class="eyebrow">19 · Parte técnica</p>
+  <h2>Dónde cambiar cada cosa</h2>
+  <table>
+    <tr><th>Quiero cambiar…</th><th>Archivo</th></tr>
+    <tr><td>Cómo se calcula lo que se cobra</td><td><code>js/horas.js</code> (función <code>calcularCobro</code>)</td></tr>
+    <tr><td>El aspecto del PDF</td><td><code>js/pdf.js</code></td></tr>
+    <tr><td>Colores o letras</td><td><code>css/app.css</code></td></tr>
+    <tr><td>Qué se sube a Gestión</td><td><code>js/m365.js</code> (función <code>camposSubida</code>)</td></tr>
+    <tr><td>La sincronización de la carpeta compartida</td><td><code>js/modos.js</code> y <code>js/archivos.js</code></td></tr>
+    <tr><td>Añadir Google Drive</td><td><code>js/archivos.js</code> (nuevo proveedor con leer, escribir, listar y carpeta)</td></tr>
+    <tr><td>Permisos de administrador y técnico</td><td><code>js/estado.js</code> y <code>js/app.js</code></td></tr>
+    <tr><td>El número de versión</td><td><code>js/utilidades.js</code> (VERSION) y <code>sw.js</code> (VERSION_CACHE)</td></tr>
+  </table>
+</section>
+
+<section id="entra">
+  <p class="eyebrow">20 · Parte técnica</p>
+  <h2>Microsoft Entra (registro de la app)</h2>
+  <p>El inicio de sesión necesita una app registrada en Microsoft Entra:</p>
+  <ul>
+    <li>Plataforma <strong>Aplicación de página única (SPA)</strong> con las direcciones <code>https://sat-tqm.github.io/albaranes-tqm/</code> y <code>…/index.html</code>. Sin secreto de cliente.</li>
+    <li>Permisos delegados de Microsoft Graph:
+      <ul>
+        <li><strong>Sites.Manage.All</strong>: solo para el modo Gestión.</li>
+        <li><strong>Files.ReadWrite</strong>: para OneDrive.</li>
+        <li><strong>Files.ReadWrite.All</strong>: para carpetas que comparten otros.</li>
+      </ul>
+    </li>
+    <li>Para que entren técnicos <strong>de otras empresas</strong> o con cuenta personal de Microsoft, el registro debe admitir esos tipos de cuenta, y en la app se pone <code>common</code> o <code>consumers</code> en lugar del tenantId.</li>
+  </ul>
+  <p>Los identificadores se escriben en Ajustes de la app, nunca en el código. El paso a paso completo está en el LEEME.</p>
+</section>
+
+<section id="publicar">
+  <p class="eyebrow">21 · Parte técnica</p>
+  <h2>Probar y publicar versiones</h2>
+  <h3>Probar en el PC</h3>
+  <pre>powershell -ExecutionPolicy Bypass -File .\servir.ps1</pre>
+  <p>Y abrir <code>http://localhost:8080</code>. No abras <code>index.html</code> con doble clic: no funciona.</p>
+  <h3>Publicar una versión nueva</h3>
+  <ol>
+    <li>Sube el número en <code>js/utilidades.js</code> (VERSION) y <code>sw.js</code> (VERSION_CACHE).</li>
+    <li><code>git add -A</code>, <code>git commit</code> y <code>git push</code>. GitHub Pages la publica en uno o dos minutos. El <code>.gitignore</code> solo deja pasar el programa.</li>
+    <li>Los móviles la reciben al cerrar y volver a abrir la app.</li>
+  </ol>
+</section>
+
+<footer>TQM Sistemas · Albaranes TQM 1.4.0 · Manual actualizado el 07/12/2026</footer>
+</main>
+</div>
+</body>
+</html>

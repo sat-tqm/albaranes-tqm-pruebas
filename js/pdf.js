@@ -1,0 +1,47 @@
+import { resumenCobro } from './horas.js';
+import { cargarImagen, moneda, decimal, redondear, totales, fecha, fechaHora, horas } from './utilidades.js';
+const ANCHO=1240, ALTO=1754, MARGEN=76, LIMITE=1620;
+// Divide también palabras sin espacios para no desbordar una columna.
+export function ajustarTexto(ctx,texto,anchura){
+  const salida=[];for(const parrafo of String(texto??'').replace(/\r/g,'').split('\n')){let linea='';for(const palabra of parrafo.split(/\s+/)){if(!palabra)continue;const candidato=linea?`${linea} ${palabra}`:palabra;if(ctx.measureText(candidato).width<=anchura){linea=candidato;continue;}if(linea){salida.push(linea);linea='';}let fragmento='';for(const letra of palabra){if(fragmento&&ctx.measureText(fragmento+letra).width>anchura){salida.push(fragmento);fragmento='';}fragmento+=letra;}linea=fragmento;}salida.push(linea);}return salida;
+}
+export async function generarPDF(a,empresa){
+  const logo=await cargarImagen(empresa.logo||'assets/img/logo-tqm.png');const paginas=[];let canvas,ctx,y;
+  const fuente=(tam=23,peso=400)=>{ctx.font=`${peso} ${tam}px Krub, Arial, sans-serif`;ctx.fillStyle='#244361';ctx.textBaseline='top';};
+  const nuevaPagina=()=>{canvas=document.createElement('canvas');canvas.width=ANCHO;canvas.height=ALTO;ctx=canvas.getContext('2d');paginas.push(canvas);ctx.fillStyle='#fff';ctx.fillRect(0,0,ANCHO,ALTO);const escala=Math.min(245/logo.width,125/logo.height);ctx.drawImage(logo,MARGEN,50,logo.width*escala,logo.height*escala);fuente(28,700);ctx.fillStyle='#1E539F';ctx.fillText('ALBARÁN DE TRABAJO',620,62);fuente(22,600);ctx.fillText(a.numero,620,104);fuente(20);ctx.fillText(`Fecha: ${fecha(a.fecha)}`,620,139);ctx.fillStyle='#6CC7F1';ctx.fillRect(MARGEN,192,ANCHO-2*MARGEN,7);y=227;};
+  const espacio=alto=>{if(y+alto>LIMITE)nuevaPagina();};
+  const titulo=texto=>{espacio(80);fuente(24,700);ctx.fillStyle='#1E539F';ctx.fillText(texto,MARGEN,y);y+=43;};
+  const texto=(contenido,{tam=22,peso=400,color='#244361',ancho=ANCHO-2*MARGEN,x=MARGEN}={})=>{fuente(tam,peso);const lineas=ajustarTexto(ctx,contenido,ancho);for(const l of lineas){espacio(tam*1.5);fuente(tam,peso);ctx.fillStyle=color;ctx.fillText(l,x,y);y+=tam*1.5;}};
+  nuevaPagina();titulo('Empresa');texto(empresa.nombre,{peso:600});texto([empresa.cif?`CIF: ${empresa.cif}`:'',empresa.direccion,[empresa.cp,empresa.poblacion,empresa.provincia].filter(Boolean).join(' · '),[empresa.telefono,empresa.email,empresa.web].filter(Boolean).join(' · ')].filter(Boolean).join('\n'),{tam:20});y+=22;
+  const c=a.clienteSnapshot;titulo('Cliente');texto(c.nombre,{peso:600});texto([c.cif?`CIF / NIF: ${c.cif}`:'',c.direccion,c.poblacion,[c.telefono,c.email].filter(Boolean).join(' · '),c.contacto?`Contacto: ${c.contacto}`:''].filter(Boolean).join('\n'),{tam:20});y+=25;
+  titulo('Datos del servicio');texto(`Técnico: ${a.tecnico||'—'}`,{tam:21});if(empresa.mostrarHoras)texto(`Inicio: ${a.horaInicio||'—'}  ·  Fin: ${a.horaFin||'—'}  ·  Duración: ${horas(a.horaInicio,a.horaFin)||'—'}`,{tam:21});y+=22;
+  texto(`Tipo de cobro: ${a.tipoCobro||'Facturable'} · Horas a computar: ${decimal(a.horasComputar)}`,{tam:21});if(a.tipoCobro==='Bono'&&a.horasRestantesBono!==undefined)texto(`Horas restantes del bono tras este servicio: ${decimal(a.horasRestantesBono)} h`,{tam:21});y+=12;
+  if(resumenCobro(a))texto(resumenCobro(a),{tam:21});
+  if(a.trabajoRealizado){titulo('Trabajo realizado');texto(a.trabajoRealizado);y+=25;}
+  titulo('Actuaciones y materiales');
+  const economico=empresa.mostrarImportes,anchoDescripcion=economico?490:865;
+  const cabeceraTabla=()=>{espacio(85);ctx.fillStyle='#e7f5fc';ctx.fillRect(MARGEN,y,ANCHO-2*MARGEN,44);fuente(18,600);ctx.fillStyle='#1E539F';ctx.fillText('Descripción',MARGEN+12,y+12);ctx.fillText('Cantidad',economico?595:1005,y+12);if(economico){ctx.fillText('Precio',730,y+12);ctx.fillText('IVA',885,y+12);ctx.fillText('Importe',1000,y+12);}y+=53;};cabeceraTabla();
+  const derecha=(contenido,x,alto)=>{ctx.textAlign='right';ctx.fillText(contenido,x,alto);ctx.textAlign='left';};
+  for(const l of a.lineas){fuente(20);const descripcion=empresa.mostrarReferencia&&l.referencia?`[${l.referencia}] ${l.descripcion}`:l.descripcion;const lineas=ajustarTexto(ctx,descripcion,anchoDescripcion);let indice=0;while(indice<lineas.length){if(y+40>LIMITE){nuevaPagina();cabeceraTabla();}const capacidad=Math.max(1,Math.floor((LIMITE-y-15)/29));const parte=lineas.slice(indice,indice+capacidad);const inicio=y;fuente(20);for(const t of parte){ctx.fillText(t,MARGEN+12,y);y+=29;}if(indice===0){derecha(decimal(l.cantidad),economico?680:1130,inicio);if(economico){fuente(18);derecha(moneda(l.precio),846,inicio);derecha(`${decimal(l.iva)} %`,963,inicio);derecha(moneda(redondear(l.cantidad*l.precio)),1150,inicio);}}y+=14;ctx.strokeStyle='#e3ebf2';ctx.beginPath();ctx.moveTo(MARGEN,y-5);ctx.lineTo(ANCHO-MARGEN,y-5);ctx.stroke();indice+=parte.length;if(indice<lineas.length){nuevaPagina();cabeceraTabla();}}}
+  if(!a.lineas.length)texto('Sin líneas de actuación.',{tam:20});y+=20;
+  if(economico){const t=totales(a.lineas);const valores=[['Base imponible',moneda(t.base)],...Object.entries(t.tipos).map(([tipo,v])=>[`IVA ${decimal(tipo)} %`,moneda(v)]),['TOTAL',moneda(t.total)]];for(let i=0;i<valores.length;i++){espacio(55);const ultimo=i===valores.length-1;fuente(ultimo?27:22,ultimo?700:400);ctx.fillStyle='#1E539F';ctx.fillText(valores[i][0],700,y);derecha(valores[i][1],ANCHO-MARGEN,y);y+=ultimo?52:38;}y+=20;}
+  if(a.observaciones){titulo('Observaciones');texto(a.observaciones);y+=25;}
+  if(a.firmaTecnico){espacio(200);titulo('Firma del técnico');const img=await cargarImagen(a.firmaTecnico),escala=Math.min(600/img.width,120/img.height);ctx.drawImage(img,MARGEN,y,img.width*escala,img.height*escala);y+=135;texto(a.tecnico||'',{tam:19});}
+  espacio(290);titulo('Conformidad del cliente');if(a.firma){const firma=await cargarImagen(a.firma.dataURL);const escala=Math.min(600/firma.width,140/firma.height);ctx.drawImage(firma,MARGEN,y,firma.width*escala,firma.height*escala);y+=155;texto(a.firma.nombre,{tam:21,peso:600});if(a.firma.dni)texto(`DNI: ${a.firma.dni}`,{tam:19});texto(`Firmado: ${fechaHora(a.firma.fecha)}`,{tam:19});}else texto('PENDIENTE DE FIRMA',{peso:600,color:'#8b610a'});y+=20;
+  texto('El cliente declara conforme el trabajo realizado',{tam:18});y+=12;
+  // Cláusulas en letra pequeña: se mide el bloque completo para no dejar una página casi vacía.
+  if(empresa.clausulas){fuente(16);const lineas=ajustarTexto(ctx,empresa.clausulas,ANCHO-2*MARGEN);if(y+34+lineas.length*22>1645)nuevaPagina();fuente(17,700);ctx.fillStyle='#1E539F';ctx.fillText('Protección de datos',MARGEN,y);y+=30;fuente(16);ctx.fillStyle='#536b80';for(const l of lineas){ctx.fillText(l,MARGEN,y);y+=22;}}
+  for(let i=0;i<a.fotos.length;i++){nuevaPagina();titulo(`Fotografías del servicio · ${i+1} de ${a.fotos.length}`);const foto=await cargarImagen(a.fotos[i].dataURL);const escala=Math.min((ANCHO-2*MARGEN)/foto.width,1040/foto.height);const w=foto.width*escala,h=foto.height*escala;ctx.drawImage(foto,(ANCHO-w)/2,y,w,h);y+=h+24;if(a.fotos[i].descripcion)texto(a.fotos[i].descripcion,{tam:21});}
+  paginas.forEach((p,i)=>{const pincel=p.getContext('2d');pincel.strokeStyle='#bee6f8';pincel.beginPath();pincel.moveTo(MARGEN,1658);pincel.lineTo(ANCHO-MARGEN,1658);pincel.stroke();pincel.font='17px Arial, sans-serif';pincel.fillStyle='#1E539F';pincel.fillText(`TQM Sistemas · www.tqmsistemas.com · Página ${i+1} de ${paginas.length}`,MARGEN,1692);});
+  return escribirPDF(paginas);
+}
+// PDF 1.4: los offsets se calculan sobre bytes, nunca sobre cadenas Unicode.
+export function escribirPDF(paginas){
+  const encoder=new TextEncoder(),partes=[],offsets=[0];let longitud=0;
+  const agregar=dato=>{const bytes=typeof dato==='string'?encoder.encode(dato):dato;partes.push(bytes);longitud+=bytes.length;};
+  const objeto=(id,contenido)=>{offsets[id]=longitud;agregar(`${id} 0 obj\n`);agregar(contenido);agregar('\nendobj\n');};
+  agregar('%PDF-1.4\n%TQM\n');objeto(1,'<< /Type /Catalog /Pages 2 0 R >>');objeto(2,`<< /Type /Pages /Count ${paginas.length} /Kids [${paginas.map((_,i)=>`${3+i*3} 0 R`).join(' ')}] >>`);
+  paginas.forEach((canvas,i)=>{const pagina=3+i*3,imagen=pagina+1,contenido=pagina+2;const binario=atob(canvas.toDataURL('image/jpeg',.85).split(',')[1]);const bytes=Uint8Array.from(binario,c=>c.charCodeAt(0));objeto(pagina,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Imagen ${imagen} 0 R >> >> /Contents ${contenido} 0 R >>`);offsets[imagen]=longitud;agregar(`${imagen} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`);agregar(bytes);agregar('\nendstream\nendobj\n');const orden='q\n595.28 0 0 841.89 0 0 cm\n/Imagen Do\nQ\n';objeto(contenido,`<< /Length ${encoder.encode(orden).length} >>\nstream\n${orden}endstream`);});
+  const inicio=longitud,total=offsets.length;agregar(`xref\n0 ${total}\n0000000000 65535 f \n`);for(let i=1;i<total;i++)agregar(`${String(offsets[i]).padStart(10,'0')} 00000 n \n`);agregar(`trailer\n<< /Size ${total} /Root 1 0 R >>\nstartxref\n${inicio}\n%%EOF\n`);return new Blob(partes,{type:'application/pdf'});
+}
+export function nombrePDF(a){const limpiar=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,85);return `Albaran_${limpiar(a.numero)}_${limpiar(a.clienteSnapshot.nombre)||'Cliente'}.pdf`;}
