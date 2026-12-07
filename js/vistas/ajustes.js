@@ -5,7 +5,7 @@ import { guardarDatosPersonales } from '../db.js';
 import { ajustesM365 } from './m365-ajustes.js';
 import { obtener, guardarEmpresa, copia, validarCopia, restaurar, importarClientes, importarTarifas, listar } from '../db.js';
 import { VERSION, campo, area, escapar, formularioDatos, manejar, aviso, leerArchivo, cargarImagen, descargar, hoy, totales, csvFilas, celdaCSV } from '../utilidades.js';
-export async function ajustes(el){
+export async function ajustes(el,seccion){
   const empresa=await obtener('empresa',1);let logo=empresa.logo,firmaTecnico=empresa.firmaTecnico||'',cerrado=false;
   el.innerHTML=`<div class="eyebrow">Personaliza tu espacio</div><div class="encabezado"><div><h1>Ajustes</h1><p>Datos de empresa, documentos y copias.</p></div><a class="btn" href="MANUAL.html" target="_blank" rel="noopener">Manual de uso</a></div><form id="empresa"><section class="panel"><h2>Datos de la empresa</h2><img class="logo-preview" id="logo-preview" src="${escapar(logo)}" alt="Logotipo de la empresa"><label class="campo" for="logo">Cambiar logotipo (PNG o JPEG)<input type="file" id="logo" accept="image/png,image/jpeg"></label><div class="campos" style="margin-top:22px">${campo('nombre','Nombre de la empresa *',empresa.nombre,'text','required maxlength="180"')}${campo('cif','CIF',empresa.cif)}${campo('direccion','Dirección',empresa.direccion)}${campo('cp','Código postal',empresa.cp)}${campo('poblacion','Población',empresa.poblacion)}${campo('provincia','Provincia',empresa.provincia)}${campo('telefono','Teléfono',empresa.telefono,'tel')}${campo('email','Correo electrónico',empresa.email,'email')}${campo('web','Web',empresa.web)}${campo('emailOficina','Email de la oficina',empresa.emailOficina||'','email')}${campo('asuntoOficina','Asunto por defecto',empresa.asuntoOficina||'Albarán {numero} · {cliente}')}</div></section><section class="panel"><h2>Numeración y servicio</h2><label class="campo">Firma del técnico (PNG/JPEG)<input type="file" id="firma-tecnico" accept="image/png,image/jpeg"></label><div class="campos">${campo('serie','Serie *',empresa.serie,'text','required pattern="(?:[A-Za-z0-9]|-){1,12}" maxlength="12" title="Entre 1 y 12 letras, números o guiones"')}${campo('siguienteNumero','Siguiente número *',empresa.siguienteNumero,'number','required min="1" max="99999999" step="1"')}${campo('tecnicoPorDefecto','Técnico por defecto',empresa.tecnicoPorDefecto)}</div><p class="nota">Cada técnico debe usar una serie propia (por ejemplo, sus iniciales). La numeración es correlativa para cada serie. Cambiar de año no reinicia el contador. No se permite reutilizar un número existente.</p></section><section class="panel"><h2>Opciones del PDF</h2><label class="check"><input name="mostrarImportes" type="checkbox" ${empresa.mostrarImportes?'checked':''}>Mostrar importes e IVA</label><label class="check"><input name="mostrarHoras" type="checkbox" ${empresa.mostrarHoras?'checked':''}>Mostrar horas y duración</label><label class="check"><input name="mostrarReferencia" type="checkbox" ${empresa.mostrarReferencia?'checked':''}>Mostrar la referencia del producto</label>${area('clausulas','Cláusulas y protección de datos',empresa.clausulas)}<p class="nota">El PDF utiliza los datos de empresa y las opciones actuales. Los datos del cliente se conservan tal como estaban al guardar cada albarán.</p></section><button class="btn primario" type="submit">Guardar ajustes</button></form><section class="panel" style="margin-top:28px"><h2>Copia de seguridad</h2><p>Conserva una copia de clientes, tarifas, albaranes, fotos, firmas y ajustes. La copia incluye caché Microsoft 365 y cola de subida; excluye los tokens de sesión.</p><div class="acciones"><button class="btn" id="exportar-json">Exportar copia JSON</button><button class="btn" id="persistencia">Proteger almacenamiento</button></div><hr class="separador"><label class="campo" for="importar-json">Restaurar una copia JSON<input type="file" id="importar-json" accept=".json,application/json"></label><p class="muted"><small>La restauración reemplaza todos los datos. Exporta una copia antes de continuar.</small></p></section><section class="panel"><h2>Intercambio con Excel</h2><button class="btn" id="exportar-csv">Exportar albaranes a CSV</button><hr class="separador"><label class="campo" for="importar-csv">Importar clientes desde CSV<input type="file" id="importar-csv" accept=".csv,text/csv"></label><p class="nota">Archivo UTF-8, separador punto y coma. Primera fila obligatoria:<br><code>nombre;cif;direccion;poblacion;telefono;email</code><br>Se añaden clientes nuevos, sin reemplazar los existentes. Repetir una importación puede crear duplicados.</p><hr class="separador"><label class="campo" for="importar-tarifas">Importar tarifas desde CSV<input type="file" id="importar-tarifas" accept=".csv,text/csv"></label><p class="nota">Archivo UTF-8, separador punto y coma. Primera fila obligatoria:<br><code>nombre;referencia;precio;iva;unidad;categoria</code> (categoria es opcional, por nombre; sin ella: Actuaciones)<br>El precio es sin IVA y admite coma decimal (45,25). Se añaden como tarifas activas, sin reemplazar las existentes.</p></section><section class="panel"><h2>Acerca de Albaranes TQM</h2><p>TQM Sistemas · Versión ${VERSION}</p><p>Una herramienta para documentar el trabajo técnico, con firma y PDF en el propio dispositivo.</p><p class="muted"><small>Para instalarla en el móvil, abre su dirección HTTPS y utiliza la opción de instalación del navegador. La primera visita debe completarse con conexión. Llamadas, correo y mapas dependen de las aplicaciones del dispositivo.</small></p><p id="espacio" class="nota">Consultando almacenamiento…</p></section>`;
   const modos=document.createElement('div');el.prepend(modos);el.prepend(el.querySelector('.encabezado'));el.prepend(el.querySelector('.eyebrow'));await modoAjustes(modos);const m365=document.createElement('div');el.append(m365);await ajustesM365(m365);const form=el.querySelector('#empresa');let procesando=false;
@@ -33,5 +33,59 @@ export async function ajustes(el){
   }catch(error){aviso(error.message,true);}finally{entrada.disabled=false;entrada.value='';}};
   el.querySelector('#persistencia').onclick=async()=>{try{const concedido=await navigator.storage?.persist?.();aviso(concedido?'El navegador ha concedido almacenamiento persistente. Mantén tus copias de seguridad.':'El navegador no ha concedido almacenamiento persistente. Mantén tus copias de seguridad.');}catch(error){aviso(error.message,true);}};
   try{const estimacion=await navigator.storage?.estimate?.();el.querySelector('#espacio').textContent=estimacion?`Uso aproximado: ${(estimacion.usage/1048576).toFixed(1)} MB de ${(estimacion.quota/1048576).toFixed(0)} MB disponibles para este origen.`:'El navegador no informa del espacio disponible.';}catch{el.querySelector('#espacio').textContent='No se ha podido consultar el espacio disponible.';}
-  return ()=>{cerrado=true;};
+  const soltar=organizar(el,seccion);
+  return ()=>{cerrado=true;soltar();};
+}
+
+// Ajustes en ventanas: un menú de apartados y cada apartado en su propia pantalla (#ajustes/<apartado>).
+// Los apartados se reconocen por el título del panel, así que siguen funcionando aunque un panel se vuelva a pintar.
+const APARTADOS=[
+  {grupo:'Trabajo',clave:'modo',titulo:'Modo de trabajo',prueba:/^(Modo de trabajo|Bienvenido)/},
+  {grupo:'Trabajo',clave:'planes',titulo:'Planes de cobro',prueba:/^Planes de cobro/},
+  {grupo:'Trabajo',clave:'tecnicos',titulo:'Técnicos',prueba:/^Técnicos/},
+  {grupo:'Empresa y documentos',clave:'empresa',titulo:'Datos de la empresa',prueba:/^Datos de la empresa/},
+  {grupo:'Empresa y documentos',clave:'numeracion',titulo:'Numeración y firma del técnico',prueba:/^Numeración/},
+  {grupo:'Empresa y documentos',clave:'pdf',titulo:'Opciones del PDF',prueba:/^Opciones del PDF/},
+  {grupo:'Microsoft 365',clave:'m365',titulo:'Microsoft 365 · Gestión TQM',prueba:/^Microsoft 365/},
+  {grupo:'Microsoft 365',clave:'onedrive',titulo:'OneDrive',prueba:/^OneDrive/},
+  {grupo:'Microsoft 365',clave:'cola',titulo:'Cola de subida',prueba:/^Cola de subida/},
+  {grupo:'Datos',clave:'copia',titulo:'Copia de seguridad',prueba:/^Copia de seguridad/},
+  {grupo:'Datos',clave:'excel',titulo:'Intercambio con Excel',prueba:/^Intercambio con Excel/},
+  {grupo:'Datos',clave:'acerca',titulo:'Acerca de Albaranes TQM',prueba:/^Acerca de/}
+];
+function claveDe(panel){const t=panel.querySelector('h2')?.textContent.trim()||'';return APARTADOS.find(a=>a.prueba.test(t))?.clave||null;}
+function organizar(el,seccion){
+  const cabecera=el.querySelector('.encabezado'),titulo=cabecera?.querySelector('h1'),texto=cabecera?.querySelector('p');
+  const menu=document.createElement('nav');menu.className='menu-ajustes';menu.setAttribute('aria-label','Apartados de ajustes');cabecera?.after(menu);
+  const volver=document.createElement('a');volver.className='volver';volver.href='#ajustes';volver.textContent='‹ Ajustes';el.querySelector('.eyebrow')?.after(volver);
+  const apartado=APARTADOS.find(a=>a.clave===seccion);
+  // Cambiar el texto solo si es distinto: así el vigía no se dispara a sí mismo.
+  const poner=(n,v)=>{if(n&&n.textContent!==v)n.textContent=v;};
+  const aplicar=()=>{
+    el.querySelectorAll('.oculto-ajuste').forEach(n=>n.classList.remove('oculto-ajuste'));
+    const paneles=[...el.querySelectorAll('section.panel')];
+    if(!apartado){
+      // Menú: solo los apartados que existen ahora mismo (por ejemplo, Técnicos solo sale en carpeta compartida).
+      const presentes=new Set(paneles.map(claveDe));let grupo='',html='';
+      for(const a of APARTADOS.filter(a=>presentes.has(a.clave))){if(a.grupo!==grupo){html+=`${grupo?'</div>':''}<h2>${a.grupo}</h2><div class="menu-grupo">`;grupo=a.grupo;}html+=`<a href="#ajustes/${a.clave}"><span>${a.titulo}</span><span aria-hidden="true">›</span></a>`;}
+      if(menu.dataset.html!==html){menu.innerHTML=html+(grupo?'</div>':'');menu.dataset.html=html;}
+      for(const hijo of el.children)if(!hijo.matches('.eyebrow,.encabezado,.menu-ajustes'))hijo.classList.add('oculto-ajuste');
+      poner(titulo,'Ajustes');poner(texto,'Elige un apartado.');
+      return;
+    }
+    menu.classList.add('oculto-ajuste');cabecera?.querySelector('.btn')?.classList.add('oculto-ajuste');
+    poner(titulo,apartado.titulo);poner(texto,'');
+    const activo=paneles.find(p=>claveDe(p)===apartado.clave);
+    if(!activo){for(const hijo of el.children)if(!hijo.matches('.eyebrow,.encabezado,.volver'))hijo.classList.add('oculto-ajuste');poner(texto,'Este apartado no está disponible en el modo actual.');return;}
+    activo.querySelector('h2')?.classList.add('oculto-ajuste');
+    // Oculta todo lo que no lleva al panel activo, salvo el botón de guardar de su formulario.
+    let nodo=activo;
+    while(nodo&&nodo!==el){const padre=nodo.parentElement;if(!padre)break;for(const hermano of padre.children){if(hermano===nodo||(padre===el&&hermano.matches('.eyebrow,.encabezado,.volver')))continue;if(padre.tagName==='FORM'&&hermano.matches('button[type=submit]'))continue;hermano.classList.add('oculto-ajuste');}nodo=padre;}
+  };
+  aplicar();
+  if(!apartado)volver.classList.add('oculto-ajuste');
+  // Los apartados de modo y Microsoft 365 se vuelven a pintar solos: se reorganiza al cambiar.
+  let pendiente=false;const vigia=new MutationObserver(()=>{if(pendiente)return;pendiente=true;queueMicrotask(()=>{pendiente=false;aplicar();if(!apartado)volver.classList.add('oculto-ajuste');});});
+  vigia.observe(el,{childList:true,subtree:true});
+  return ()=>vigia.disconnect();
 }
