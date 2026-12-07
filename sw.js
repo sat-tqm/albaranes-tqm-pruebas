@@ -1,4 +1,4 @@
-const VERSION_CACHE='pruebas-albaranes-v1.4.1';
+const VERSION_CACHE='pruebas-albaranes-v1.4.2';
 const ARCHIVOS=['./js/vistas/cliente-plan.js','./js/estado.js','./js/archivos.js','./js/modos.js','./js/vistas/modo-ajustes.js','./','./index.html','./MANUAL.html','./manifest.webmanifest','./css/app.css','./js/app.js','./js/m365.js','./js/horas.js','./js/oficina.js','./js/vistas/m365-ajustes.js','./js/vistas/horas.js','./js/vendor/msal-browser.min.js','./js/db.js','./js/utilidades.js','./js/firma.js','./js/pdf.js','./js/vistas/albaranes.js','./js/vistas/editor.js','./js/vistas/detalle.js','./js/vistas/clientes.js','./js/vistas/tarifas.js','./js/vistas/ajustes.js','./assets/img/logo-tqm.png','./assets/img/logo-tqm.svg','./assets/img/icono-192.png','./assets/img/icono-512.png'];
 self.addEventListener('install',evento=>{evento.waitUntil(caches.open(VERSION_CACHE).then(cache=>cache.addAll(ARCHIVOS)));});
 // La nueva versión toma el control cuando se cierran las pestañas de la anterior.
