@@ -1,4 +1,4 @@
-export const VERSION='1.4.5';
+export const VERSION='1.4.6';
 export const moneda = valor => new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' }).format(Number(valor) || 0);
 export const decimal = valor => new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 }).format(Number(valor) || 0);
 export const hoy = () => { const f = new Date(); return `${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')}`; };
