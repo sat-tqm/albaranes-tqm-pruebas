@@ -27,14 +27,17 @@ async function arrancar(){try{await iniciarDB();await iniciarModos();try{await i
 const inicio=Date.now();
 function prepararActualizaciones(registro){
   if(!navigator.serviceWorker.controller)return; // Primera instalación: ya es la última versión.
-  let recargando=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(recargando)return;recargando=true;location.reload();});
+  const editando=()=>document.body.classList.contains('editando');
+  const avisar=accion=>{document.querySelector('.aviso-version')?.remove();
+    const caja=document.createElement('div');caja.className='aviso-version';caja.setAttribute('role','status');caja.innerHTML='<span>Hay una versión nueva de la app.</span><button type="button" class="btn pequeno">Actualizar</button>';
+    caja.querySelector('button').onclick=()=>{if(editando()&&!confirm('Se recargará la app. Guarda antes el albarán si no quieres perder los cambios. ¿Actualizar ahora?'))return;accion();};
+    document.body.append(caja);};
+  // Otra pestaña puede aplicar la versión nueva: esta solo se recarga sola si no se está editando un albarán.
+  let recargando=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(recargando)return;if(editando()){avisar(()=>{recargando=true;location.reload();});return;}recargando=true;location.reload();});
   const aplicar=trabajador=>trabajador.postMessage('actualizar');
   const ofrecer=trabajador=>{if(!trabajador)return;
-    if(Date.now()-inicio<15000&&!document.body.classList.contains('editando')){aplicar(trabajador);return;}
-    if(document.querySelector('.aviso-version'))return;
-    const caja=document.createElement('div');caja.className='aviso-version';caja.setAttribute('role','status');caja.innerHTML='<span>Hay una versión nueva de la app.</span><button type="button" class="btn pequeno">Actualizar</button>';
-    caja.querySelector('button').onclick=()=>{if(document.body.classList.contains('editando')&&!confirm('Se recargará la app. Guarda antes el albarán si no quieres perder los cambios. ¿Actualizar ahora?'))return;aplicar(trabajador);};
-    document.body.append(caja);};
+    if(Date.now()-inicio<15000&&!editando()){aplicar(trabajador);return;}
+    avisar(()=>aplicar(trabajador));};
   if(registro.waiting)ofrecer(registro.waiting);
   registro.addEventListener('updatefound',()=>{const nuevo=registro.installing;nuevo?.addEventListener('statechange',()=>{if(nuevo.state==='installed'&&navigator.serviceWorker.controller)ofrecer(nuevo);});});
   // Busca versiones nuevas al abrir y cada vez que se vuelve a la app.
