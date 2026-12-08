@@ -18,6 +18,8 @@ export function ventanasEnPagina(raiz,{apartados,antesDe,fijos=[],volverTexto='â
     for(const a of apartados){const n=a.nodo();if(n)n.classList.toggle('oculto-ajuste',a!==actual);}
     for(const n of fijos)n.classList.toggle('oculto-ajuste',!!actual&&!actual.fijos);
     menu.classList.toggle('oculto-ajuste',!!actual);volver.classList.toggle('oculto-ajuste',!actual);
+    // Con un apartado abierto, la flecha de volver lleva al menÃº: se oculta la de la pantalla anterior.
+    raiz.classList.toggle('ventana-abierta',!!actual);
     if(!actual)pintarMenu();};
   const mostrar=clave=>{abierta=apartados.some(a=>a.clave===clave)?clave:null;aplicar();};
   const abrir=clave=>{if(abierta===clave)return;if(abierta===null)history.pushState({ventana:clave},'');else history.replaceState({ventana:clave},'');mostrar(clave);window.scrollTo(0,0);};

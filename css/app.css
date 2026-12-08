@@ -35,3 +35,10 @@ main:focus{outline:none}
 .albaran-compacto .guardar-fijo{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}.albaran-compacto .guardar-fijo .btn{min-height:48px;padding:8px 12px}.cobro-linea{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .albaran-compacto label,.albaran-compacto .etiqueta{font-size:14px}
 .mas-albaran{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}.plegable-albaran[open]{grid-column:1/-1}.plegable-albaran>summary{flex-wrap:wrap;row-gap:2px;padding:10px 14px;min-height:56px;font-size:15px}.plegable-albaran>summary small{flex-basis:100%;order:3;font-size:13px}.plegable-albaran>summary span{flex:1}
+.lienzo-firma-tecnico{height:auto!important;aspect-ratio:3/1;margin:8px 0 0;background:white}.firma-tecnicos{margin-bottom:16px}.firma-tecnicos .acciones{margin-top:8px}
+/* Volver: botón flotante redondo con una flecha (el texto queda para lectores de pantalla). */
+main .volver{position:fixed;left:max(18px,calc((100vw - 1030px)/2));bottom:108px;z-index:22;width:56px;height:56px;min-height:56px;margin:0;padding:0;border-radius:50%;background:var(--color-secondary);border:0;box-shadow:0 6px 20px #1863dc40;display:grid;place-items:center;font-size:0!important;color:transparent;overflow:hidden;cursor:pointer}
+main .volver::before{content:"";width:22px;height:22px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 12H5M12 19l-7-7 7-7'/%3E%3C/svg%3E")}
+main .volver:focus-visible{outline:3px solid #1863dc;outline-offset:3px}
+main .volver.oculto-ajuste,.ventana-abierta>a.volver{display:none!important}
+body.editando main .volver{bottom:calc(120px + env(safe-area-inset-bottom))}
