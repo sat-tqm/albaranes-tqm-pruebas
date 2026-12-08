@@ -9,7 +9,8 @@ export function ventanasEnPagina(raiz,{apartados,antesDe,fijos=[],volverTexto='�
   const poner=(n,v)=>{if(n&&n.textContent!==v)n.textContent=v;};
   const menu=document.createElement('nav');menu.className='menu-ajustes menu-albaran';menu.setAttribute('aria-label','Apartados');
   const volver=document.createElement('button');volver.type='button';volver.className='volver volver-boton oculto-ajuste';volver.textContent=volverTexto;
-  antesDe.before(volver,menu);
+  // La flecha del apartado va arriba del todo, donde está la de la pantalla anterior (que se oculta mientras tanto).
+  antesDe.before(menu);raiz.prepend(volver);
   let abierta=null;
   const presentes=()=>apartados.filter(a=>a.nodo());
   const pintarMenu=()=>{const lista=presentes(),claves=lista.map(a=>a.clave).join('|');if(menu.dataset.claves!==claves){menu.innerHTML='<div class="menu-grupo">'+lista.map(a=>`<button type="button" data-ventana="${a.clave}"><span class="apartado-texto"><strong></strong><small></small></span><span aria-hidden="true">›</span></button>`).join('')+'</div>';menu.dataset.claves=claves;}

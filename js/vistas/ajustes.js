@@ -81,7 +81,7 @@ function claveDe(panel){const t=panel.querySelector('h2')?.textContent.trim()||'
 function organizar(el,seccion){
   const cabecera=el.querySelector('.encabezado'),titulo=cabecera?.querySelector('h1'),texto=cabecera?.querySelector('p');
   const menu=document.createElement('nav');menu.className='menu-ajustes';menu.setAttribute('aria-label','Apartados de ajustes');cabecera?.after(menu);
-  const volver=document.createElement('a');volver.className='volver';volver.href='#ajustes';volver.textContent='‹ Ajustes';el.querySelector('.eyebrow')?.after(volver);
+  const volver=document.createElement('a');volver.className='volver';volver.href='#ajustes';volver.textContent='‹ Ajustes';el.prepend(volver);
   const apartado=APARTADOS.find(a=>a.clave===seccion);
   // Cambiar el texto solo si es distinto: así el vigía no se dispara a sí mismo.
   const poner=(n,v)=>{if(n&&n.textContent!==v)n.textContent=v;};
